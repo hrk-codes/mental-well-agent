@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mental Wellness Voice Agent</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f0f1a; color: #e0e0f0; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+  .container { max-width: 800px; width: 100%; padding: 2rem; }
+  h1 { text-align: center; font-weight: 300; font-size: 1.8rem; margin-bottom: 0.5rem; color: #c0c0e8; }
+  .subtitle { text-align: center; color: #8888aa; font-size: 0.9rem; margin-bottom: 2rem; }
+  .status-bar { display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin-bottom: 2rem; }
+  .status-dot { width: 12px; height: 12px; border-radius: 50%; background: #555; transition: all 0.3s; }
+  .status-dot.connected { background: #44dd88; box-shadow: 0 0 12px #44dd8866; }
+  .status-dot.speaking { background: #ffaa44; box-shadow: 0 0 12px #ffaa4466; }
+  .status-dot.listening { background: #4488ff; box-shadow: 0 0 12px #4488ff66; }
+  .status-label { font-size: 0.85rem; color: #8888aa; }
+  .btn-mic { width: 80px; height: 80px; border-radius: 50%; border: 3px solid #4444aa; background: #1a1a2e; color: #aaaacc; font-size: 2rem; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem; }
+  .btn-mic:hover { border-color: #6666cc; background: #222244; }
+  .btn-mic.active { border-color: #ff4444; background: #331111; color: #ff6666; box-shadow: 0 0 30px #ff444433; }
+  .text-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+  .text-box { background: #16162a; border: 1px solid #2a2a44; border-radius: 8px; padding: 1rem; min-height: 120px; }
+  .text-box-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #6666aa; margin-bottom: 0.5rem; }
+  .text-box-content { font-size: 0.95rem; line-height: 1.6; color: #c0c0e0; white-space: pre-wrap; word-wrap: break-word; }
+  .text-box-content.empty { color: #555577; font-style: italic; }
+  .explainer { background: linear-gradient(135deg, #1a1a30 0%, #16162a 100%); border: 1px solid #2a2a44; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; }
+  .explainer h3 { color: #8888cc; font-weight: 400; margin-bottom: 0.8rem; font-size: 1rem; }
+  .explainer p { color: #9999bb; font-size: 0.85rem; line-height: 1.7; margin-bottom: 0.6rem; }
+  .explainer p:last-child { margin-bottom: 0; }
+  .explainer strong { color: #aaaadd; }
+  .log { background: #0a0a18; border: 1px solid #1a1a33; border-radius: 8px; padding: 1rem; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.8rem; min-height: 100px; max-height: 200px; overflow-y: auto; color: #7777aa; }
+.log .filler { color: #88dd88; }
+.log .response { color: #88aaff; }
+.log .partial { color: #dddd88; }
+#volumeMeter { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; font-size:0.8rem; color:#8888aa; }
+#volumeBar { width:200px; height:10px; background:#1a1a33; border-radius:5px; overflow:hidden; }
+#volumeFill { height:100%; width:0%; background:linear-gradient(90deg,#44dd88,#ffaa44,#ff4444); transition:width 0.1s; }
+#volumeText { min-width:3em; text-align:right; font-family:monospace; }
+  .mic-select-wrap { display:flex; justify-content:center; margin-bottom:1rem; }
+  #micSelect { background:#16162a; color:#c0c0e0; border:1px solid #2a2a44; border-radius:6px; padding:0.4rem 0.8rem; font-size:0.82rem; max-width:400px; width:100%; cursor:pointer; outline:none; }
+  #micSelect:focus { border-color:#6666cc; }
+  #micSelect option { background:#16162a; color:#c0c0e0; }
+  @media (max-width: 600px) { .text-boxes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>&#x1F33F; Wellness Voice Agent</h1>
+  <p class="subtitle">Speculative Filler Generator &middot; Deepgram &rarr; Groq &rarr; Cartesia</p>
+
+  <div class="status-bar">
+    <div>
+      <div class="status-dot" id="statusDot"></div>
+      <div class="status-label" id="statusLabel">Disconnected</div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:center; gap:1rem; margin-bottom:1rem;">
+    <button class="btn-mic" id="micBtn" title="Toggle microphone">&#x1F3A4;</button>
+    <button id="testBtn" style="width:60px;height:60px;border-radius:50%;border:3px solid #448844;background:#1a2e1a;color:#88cc88;font-size:0.9rem;cursor:pointer;">TEST</button>
+  </div>
+  <div id="volumeMeter">
+    <span>Volume:</span>
+    <div id="volumeBar"><div id="volumeFill"></div></div>
+    <span id="volumeText">0/0</span>
+  </div>
+  <div class="mic-select-wrap">
+    <select id="micSelect"><option value="">Loading microphones...</option></select>
+  </div>
+
+  <div class="text-boxes">
+    <div class="text-box">
+      <div class="text-box-label">Partial Transcript</div>
+      <div class="text-box-content empty" id="partialBox">Waiting for speech...</div>
+    </div>
+    <div class="text-box">
+      <div class="text-box-label">Agent Response</div>
+      <div class="text-box-content empty" id="responseBox">Waiting for response...</div>
+    </div>
+  </div>
+
+  <div class="explainer">
+    <h3>&#x2728; Why this works</h3>
+    <p>The filler is <strong>not random chat</strong> &mdash; it is a <strong>speculative bridge</strong> generated from the user&rsquo;s partial speech. Every time Deepgram sends a new partial transcript, Groq Llama 3.1-8B reads it and predicts what the agent should say. As the user reveals more context, the prediction updates and becomes more specific.</p>
+    <p>This reduces silence and makes the voice agent feel <strong>instantly responsive</strong>. The user hears a warm, relevant acknowledgment ~90ms after they stop speaking, while the full 70B response streams in behind it seamlessly.</p>
+    <p><strong>Design detail:</strong> The system uses Deepgram&rsquo;s built-in endpointing to detect when you&rsquo;ve finished speaking (1 second of silence). Short pauses mid-speech won&rsquo;t trigger early responses &mdash; the agent only responds when you&rsquo;re truly done.</p>
+  </div>
+
+  <div class="log" id="log">[system] Ready. Click the mic to start.</div>
+</div>
+
+<script>
+const TARGET_RATE = 16000;
+let ws = null;
+let mediaRecorder = null;
+let stream = null;
+let isMicActive = false;
+let audioQueue = [];
+let playContext = null;
+let isPlaying = false;
+let wsReconnectTimer = null;
+let selectedDeviceId = null;
+
+const micBtn = document.getElementById('micBtn');
+const statusDot = document.getElementById('statusDot');
+const statusLabel = document.getElementById('statusLabel');
+const partialBox = document.getElementById('partialBox');
+const responseBox = document.getElementById('responseBox');
+const logEl = document.getElementById('log');
+const micSelect = document.getElementById('micSelect');
+
+// ─── Device enumeration & auto-select ───
+async function populateMicList() {
+  try {
+    // Need permission first to get labels
+    try { const tmp = await navigator.mediaDevices.getUserMedia({ audio: true }); tmp.getTracks().forEach(t => t.stop()); } catch(e) {}
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const mics = devices.filter(d => d.kind === 'audioinput');
+    micSelect.innerHTML = '';
+    if (mics.length === 0) {
+      micSelect.innerHTML = '<option value="">No microphones found</option>';
+      return;
+    }
+
+    let btDevice = null;
+    mics.forEach((d, i) => {
+      const label = d.label || `Microphone ${i + 1}`;
+      const opt = document.createElement('option');
+      opt.value = d.deviceId;
+      opt.textContent = label;
+      micSelect.appendChild(opt);
+      // Auto-prefer Bluetooth / headset devices
+      const lbl = label.toLowerCase();
+      if (!btDevice && (lbl.includes('bluetooth') || lbl.includes('headset') || lbl.includes('buds') || lbl.includes('airpod') || lbl.includes('earbuds'))) {
+        btDevice = d.deviceId;
+      }
+    });
+
+    if (btDevice) {
+      micSelect.value = btDevice;
+      selectedDeviceId = btDevice;
+      log('[system] Auto-selected Bluetooth/headset mic');
+    } else {
+      selectedDeviceId = mics[0].deviceId;
+      micSelect.value = selectedDeviceId;
+    }
+  } catch (err) {
+    log('[system] Could not enumerate devices: ' + err.message);
+  }
+}
+
+micSelect.addEventListener('change', () => {
+  selectedDeviceId = micSelect.value;
+  const selectedText = micSelect.options[micSelect.selectedIndex]?.text || '';
+  log(`[system] Mic changed to: "${selectedText}"`);
+  // If mic is currently active, restart it with the new device
+  if (isMicActive) {
+    stopMic();
+    setTimeout(() => toggleMic(), 300);
+  }
+});
+
+// Re-enumerate when devices change (e.g. Bluetooth connected/disconnected)
+navigator.mediaDevices.addEventListener('devicechange', () => {
+  log('[system] Audio devices changed, re-scanning...');
+  populateMicList();
+});
+
+populateMicList();
+
+function setStatus(state) {
+  statusDot.className = 'status-dot';
+  if (state === 'connected') { statusDot.classList.add('connected'); statusLabel.textContent = 'Connected'; }
+  else if (state === 'speaking') { statusDot.classList.add('speaking'); statusLabel.textContent = 'Speaking...'; }
+  else if (state === 'listening') { statusDot.classList.add('listening'); statusLabel.textContent = 'Listening'; }
+  else { statusLabel.textContent = 'Disconnected'; }
+}
+
+function log(msg, cls = '') {
+  const div = document.createElement('div');
+  if (cls) div.className = cls;
+  div.textContent = msg;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function connectWebSocket() {
+  if (ws && ws.readyState === WebSocket.OPEN) return;
+
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${protocol}//${location.host}/ws`);
+
+  ws.onopen = () => {
+    log('[system] WebSocket connected');
+    setStatus('connected');
+  };
+
+  ws.onmessage = (event) => {
+    if (event.data instanceof Blob) {
+      handleAudioData(event.data);
+      return;
+    }
+    try {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'partial') {
+        partialBox.textContent = msg.text;
+        partialBox.className = 'text-box-content';
+        log(`[PARTIAL] ${msg.text}`, 'partial');
+      } else if (msg.type === 'filler') {
+        responseBox.textContent = `[filler] ${msg.text}`;
+        responseBox.className = 'text-box-content';
+        log(`[FILLER] ${msg.text}`, 'filler');
+      } else if (msg.type === 'response') {
+        responseBox.textContent = msg.text;
+        responseBox.className = 'text-box-content';
+        log(`[RESPONSE] ${msg.text}`, 'response');
+      } else if (msg.type === 'error') {
+        log(`[ERROR] ${msg.text}`);
+      }
+    } catch (e) {}
+  };
+
+  ws.onclose = (event) => {
+    log(`[system] WebSocket closed (code=${event.code}, reason=${event.reason})`);
+    setStatus('disconnected');
+    if (isMicActive) stopMic();
+    ws = null;
+  };
+
+  ws.onerror = () => {
+    log('[system] WebSocket error');
+  };
+}
+
+function handleAudioData(blob) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    audioQueue.push(reader.result);
+    if (!isPlaying) playNext();
+  };
+  reader.readAsArrayBuffer(blob);
+}
+
+async function playNext() {
+  if (audioQueue.length === 0) { isPlaying = false; return; }
+  isPlaying = true;
+  const arrayBuffer = audioQueue.shift();
+  const pcmData = new Int16Array(arrayBuffer);
+
+  if (!playContext) {
+    playContext = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (playContext.state === 'suspended') await playContext.resume();
+
+  const floatData = new Float32Array(pcmData.length);
+  for (let i = 0; i < pcmData.length; i++) {
+    floatData[i] = pcmData[i] / 32768.0;
+  }
+
+  const audioBuffer = playContext.createBuffer(1, floatData.length, TARGET_RATE);
+  audioBuffer.getChannelData(0).set(floatData);
+  const source = playContext.createBufferSource();
+  source.buffer = audioBuffer;
+  source.connect(playContext.destination);
+  source.onended = () => playNext();
+  source.start();
+}
+
+function downsample(buffer, fromRate, toRate) {
+  if (fromRate === toRate) return buffer;
+  const ratio = fromRate / toRate;
+  const newLen = Math.round(buffer.length / ratio);
+  const result = new Float32Array(newLen);
+  for (let i = 0; i < newLen; i++) {
+    const pos = i * ratio;
+    const idx = Math.floor(pos);
+    const frac = pos - idx;
+    if (idx + 1 < buffer.length) {
+      result[i] = buffer[idx] * (1 - frac) + buffer[idx + 1] * frac;
+    } else {
+      result[i] = buffer[idx] || 0;
+    }
+  }
+  return result;
+}
+
+function float32ToInt16(float32Array) {
+  const int16Array = new Int16Array(float32Array.length);
+  for (let i = 0; i < float32Array.length; i++) {
+    const s = Math.max(-1, Math.min(1, float32Array[i]));
+    int16Array[i] = s < 0 ? s * 32768 : s * 32767;
+  }
+  return int16Array;
+}
+
+function stopMic() {
+  isMicActive = false;
+  if (window._volFrame) { cancelAnimationFrame(window._volFrame); window._volFrame = null; }
+  if (window._recorder && window._recorder.state !== 'inactive') {
+    window._recorder.stop();
+  }
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+  }
+  if (window._audioCtx) {
+    window._audioCtx.close().catch(() => {});
+    window._audioCtx = null;
+  }
+  window._recorder = null;
+  stream = null;
+  micBtn.classList.remove('active');
+  document.getElementById('volumeFill').style.width = '0%';
+  document.getElementById('volumeText').textContent = '0/0';
+  setStatus(ws && ws.readyState === WebSocket.OPEN ? 'connected' : 'disconnected');
+  log('[system] Mic off');
+}
+
+async function toggleMic() {
+  if (isMicActive) {
+    stopMic();
+    return;
+  }
+
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    log('[system] WebSocket not connected - reconnecting...');
+    connectWebSocket();
+    return;
+  }
+
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    devices.forEach(d => {
+      if (d.kind === 'audioinput') log(`[system] Mic: "${d.label}"`);
+    });
+
+    // Use the selected device from the dropdown
+    const audioConstraints = {
+      autoGainControl: true,
+      echoCancellation: true,
+      noiseSuppression: true
+    };
+    if (selectedDeviceId) {
+      audioConstraints.deviceId = { exact: selectedDeviceId };
+      log(`[system] Requesting device: ${selectedDeviceId.substring(0,12)}...`);
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      log('[system] WebSocket disconnected during mic setup');
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+
+    const track = stream.getAudioTracks()[0];
+    const settings = track.getSettings();
+    log(`[system] Active: "${track.label}"`);
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: TARGET_RATE });
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+    const source = audioCtx.createMediaStreamSource(stream);
+
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+
+    const bufLen = analyser.frequencyBinCount;
+    const volData = new Uint8Array(bufLen);
+    const volFill = document.getElementById('volumeFill');
+    const volText = document.getElementById('volumeText');
+
+    const GAIN = 100;
+    const BUFFER_SIZE = 2048;
+    const scriptNode = audioCtx.createScriptProcessor(BUFFER_SIZE, 1, 1);
+
+    const muteGain = audioCtx.createGain();
+    muteGain.gain.value = 0;
+    source.connect(analyser);
+    source.connect(scriptNode);
+    scriptNode.connect(muteGain);
+    muteGain.connect(audioCtx.destination);
+
+    let volFrame = null;
+    function updateVolume() {
+      if (!isMicActive) { volFrame = null; return; }
+      analyser.getByteFrequencyData(volData);
+      let sum = 0;
+      for (let i = 0; i < bufLen; i++) sum += volData[i];
+      const avg = sum / bufLen;
+      const pct = Math.min(100, (avg / 255) * 100);
+      volFill.style.width = pct.toFixed(0) + '%';
+      volText.textContent = `${avg.toFixed(0)}/255`;
+      volFrame = requestAnimationFrame(updateVolume);
+    }
+    updateVolume();
+
+    let lastLogTime = 0;
+    let sampleCount = 0;
+    scriptNode.onaudioprocess = (e) => {
+      if (!isMicActive) return;
+      const input = e.inputBuffer.getChannelData(0);
+      sampleCount += input.length;
+
+      let peak = 0;
+      for (let i = 0; i < input.length; i++) {
+        const v = Math.abs(input[i]);
+        if (v > peak) peak = v;
+      }
+
+      const now = Date.now();
+      if (peak > 0.001) {
+        const amplified = new Float32Array(input.length);
+        for (let i = 0; i < input.length; i++) {
+          amplified[i] = Math.max(-1, Math.min(1, input[i] * GAIN));
+        }
+        const pcm = float32ToInt16(amplified);
+
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(pcm.buffer);
+        }
+        if (now - lastLogTime > 1000) {
+          log(`[send] ${pcm.length} samples peak=${(peak*10000).toFixed(0)}/10000 gain=${GAIN}x`);
+          lastLogTime = now;
+        }
+      } else if (now - lastLogTime > 2000) {
+        log(`[send] silence peak=${(peak*10000).toFixed(0)}/10000`);
+        lastLogTime = now;
+      }
+    };
+
+    window._scriptNode = scriptNode;
+    window._audioCtx = audioCtx;
+    window._volFrame = volFrame;
+    isMicActive = true;
+    micBtn.classList.add('active');
+    setStatus('listening');
+    log(`[system] Mic on (gain=${GAIN}x, PCM direct, rate=${TARGET_RATE}Hz)`);
+
+  } catch (err) {
+    log(`[system] Mic error: ${err.message}`);
+    console.error(err);
+  }
+}
+
+micBtn.addEventListener('click', toggleMic);
+connectWebSocket();
+
+setInterval(() => {
+  if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
+    connectWebSocket();
+  }
+}, 2000);
+
+let echoWs = null;
+let echoPingTimer = null;
+document.getElementById('testBtn').addEventListener('click', () => {
+  if (echoWs) {
+    echoWs.close();
+    echoWs = null;
+    clearInterval(echoPingTimer);
+    log('[test] Disconnected');
+    document.getElementById('testBtn').style.borderColor = '#448844';
+    return;
+  }
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  echoWs = new WebSocket(`${protocol}//${location.host}/echo`);
+  echoWs.onopen = () => {
+    log('[test] Echo WS connected');
+    document.getElementById('testBtn').style.borderColor = '#44ff44';
+  };
+  echoWs.onmessage = (e) => log(`[test] Echo: ${e.data}`);
+  echoWs.onclose = (e) => {
+    log(`[test] Echo WS closed (code=${e.code}, reason=${e.reason})`);
+    document.getElementById('testBtn').style.borderColor = '#448844';
+    echoWs = null;
+    clearInterval(echoPingTimer);
+  };
+  echoWs.onerror = () => log('[test] Echo WS error');
+  echoPingTimer = setInterval(() => {
+    if (echoWs && echoWs.readyState === WebSocket.OPEN) {
+      echoWs.send('ping');
+    }
+  }, 1000);
+});
+</script>
+</body>
+</html>
