@@ -16,32 +16,115 @@
   .status-dot.speaking { background: #ffaa44; box-shadow: 0 0 12px #ffaa4466; }
   .status-dot.listening { background: #4488ff; box-shadow: 0 0 12px #4488ff66; }
   .status-label { font-size: 0.85rem; color: #8888aa; }
-  .btn-mic { width: 80px; height: 80px; border-radius: 50%; border: 3px solid #4444aa; background: #1a1a2e; color: #aaaacc; font-size: 2rem; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem; }
+  .btn-mic { width: 80px; height: 80px; border-radius: 50%; border: 3px solid #4444aa; background: #1a1a2e; color: #aaaacc; font-size: 2rem; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
   .btn-mic:hover { border-color: #6666cc; background: #222244; }
   .btn-mic.active { border-color: #ff4444; background: #331111; color: #ff6666; box-shadow: 0 0 30px #ff444433; }
-  .text-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
-  .text-box { background: #16162a; border: 1px solid #2a2a44; border-radius: 8px; padding: 1rem; min-height: 120px; }
-  .text-box-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #6666aa; margin-bottom: 0.5rem; }
-  .text-box-content { font-size: 0.95rem; line-height: 1.6; color: #c0c0e0; white-space: pre-wrap; word-wrap: break-word; }
-  .text-box-content.empty { color: #555577; font-style: italic; }
+  
+  .audio-settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    background: #141424;
+    border: 1px solid #23233c;
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .setting-group label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #8888b5;
+  }
+  .setting-group select {
+    width: 100%;
+    background: #1c1c34;
+    color: #d1d1f0;
+    border: 1px solid #32325c;
+    border-radius: 6px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .setting-group select:focus {
+    border-color: #6366f1;
+  }
+  .setting-group select option {
+    background: #141424;
+    color: #e2e8f0;
+  }
+  .volume-wrapper {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    color: #8888b5;
+    margin-top: 0.5rem;
+    border-top: 1px dashed #23233c;
+    padding-top: 0.6rem;
+  }
+  .volume-bar-mini {
+    flex-grow: 1;
+    height: 4px;
+    background: #1c1c34;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .volume-fill-mini {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4f46e5, #8b5cf6, #ec4899);
+    transition: width 0.1s;
+  }
+  
+  .chat-container {
+    background: #141425;
+    border: 1px solid #23233e;
+    border-radius: 12px;
+    height: 420px;
+    overflow-y: auto;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+    scroll-behavior: smooth;
+  }
+  .chat-container::-webkit-scrollbar { width: 6px; }
+  .chat-container::-webkit-scrollbar-track { background: #141425; }
+  .chat-container::-webkit-scrollbar-thumb { background: #2b2b4d; border-radius: 3px; }
+  .chat-container::-webkit-scrollbar-thumb:hover { background: #3f3f70; }
+  
+  .message-wrapper { display: flex; width: 100%; }
+  .message-wrapper.user { justify-content: flex-end; }
+  .message-wrapper.agent { justify-content: flex-start; }
+  .message-wrapper.system { justify-content: center; }
+  .chat-bubble { padding: 0.8rem 1.2rem; line-height: 1.5; font-size: 0.95rem; word-wrap: break-word; white-space: pre-wrap; max-width: 75%; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+  .chat-bubble.user { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #ffffff; border-radius: 18px 18px 4px 18px; border: 1px solid #7c3aed33; }
+  .chat-bubble.agent { background: linear-gradient(135deg, #22223b 0%, #1a1a2e 100%); color: #e2e8f0; border-radius: 18px 18px 18px 4px; border: 1px solid #3b3b5e; }
+  .chat-bubble.partial { background: linear-gradient(135deg, #6366f14d 0%, #8b5cf64d 100%); border: 1px dashed #8b5cf688; color: #d1d1f0; font-style: italic; animation: pulse 1.5s infinite alternate; }
+  .chat-bubble.system-msg { background: #16162a80; color: #8888aa; font-size: 0.8rem; border-radius: 20px; padding: 0.4rem 1rem; border: 1px solid #23233c80; box-shadow: none; max-width: 90%; }
+  .interrupted-tag { font-size: 0.75rem; color: #f43f5e; margin-top: 0.3rem; font-style: italic; display: block; text-align: right; }
+  
+  .typing-indicator { display: flex; align-items: center; gap: 4px; padding: 0.6rem 1rem; background: #1a1a2e; border: 1px solid #3b3b5e; border-radius: 18px; width: fit-content; align-self: flex-start; margin-bottom: 0.5rem; }
+  .typing-dot { width: 6px; height: 6px; background: #8b5cf6; border-radius: 50%; animation: typingPulse 1.4s infinite ease-in-out both; }
+  .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+  .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+  @keyframes typingPulse { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+  @keyframes pulse { from { opacity: 0.7; } to { opacity: 1; } }
+
   .explainer { background: linear-gradient(135deg, #1a1a30 0%, #16162a 100%); border: 1px solid #2a2a44; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; }
-  .explainer h3 { color: #8888cc; font-weight: 400; margin-bottom: 0.8rem; font-size: 1rem; }
-  .explainer p { color: #9999bb; font-size: 0.85rem; line-height: 1.7; margin-bottom: 0.6rem; }
-  .explainer p:last-child { margin-bottom: 0; }
-  .explainer strong { color: #aaaadd; }
   .log { background: #0a0a18; border: 1px solid #1a1a33; border-radius: 8px; padding: 1rem; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.8rem; min-height: 100px; max-height: 200px; overflow-y: auto; color: #7777aa; }
-.log .filler { color: #88dd88; }
-.log .response { color: #88aaff; }
-.log .partial { color: #dddd88; }
-#volumeMeter { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; font-size:0.8rem; color:#8888aa; }
-#volumeBar { width:200px; height:10px; background:#1a1a33; border-radius:5px; overflow:hidden; }
-#volumeFill { height:100%; width:0%; background:linear-gradient(90deg,#44dd88,#ffaa44,#ff4444); transition:width 0.1s; }
-#volumeText { min-width:3em; text-align:right; font-family:monospace; }
-  .mic-select-wrap { display:flex; justify-content:center; margin-bottom:1rem; }
-  #micSelect { background:#16162a; color:#c0c0e0; border:1px solid #2a2a44; border-radius:6px; padding:0.4rem 0.8rem; font-size:0.82rem; max-width:400px; width:100%; cursor:pointer; outline:none; }
-  #micSelect:focus { border-color:#6666cc; }
-  #micSelect option { background:#16162a; color:#c0c0e0; }
-  @media (max-width: 600px) { .text-boxes { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -56,35 +139,38 @@
     </div>
   </div>
 
-  <div style="display:flex; justify-content:center; gap:1rem; margin-bottom:1rem;">
+  <div style="display:flex; justify-content:center; margin-bottom:1.5rem;">
     <button class="btn-mic" id="micBtn" title="Toggle microphone">&#x1F3A4;</button>
-    <button id="testBtn" style="width:60px;height:60px;border-radius:50%;border:3px solid #448844;background:#1a2e1a;color:#88cc88;font-size:0.9rem;cursor:pointer;">TEST</button>
-  </div>
-  <div id="volumeMeter">
-    <span>Volume:</span>
-    <div id="volumeBar"><div id="volumeFill"></div></div>
-    <span id="volumeText">0/0</span>
-  </div>
-  <div class="mic-select-wrap">
-    <select id="micSelect"><option value="">Loading microphones...</option></select>
   </div>
 
-  <div class="text-boxes">
-    <div class="text-box">
-      <div class="text-box-label">Partial Transcript</div>
-      <div class="text-box-content empty" id="partialBox">Waiting for speech...</div>
+  <div class="audio-settings">
+    <div class="setting-group">
+      <label for="micSelect">🎤 Microphone Input</label>
+      <select id="micSelect"><option value="">Loading microphones...</option></select>
     </div>
-    <div class="text-box">
-      <div class="text-box-label">Agent Response</div>
-      <div class="text-box-content empty" id="responseBox">Waiting for response...</div>
+    <div class="setting-group">
+      <label for="speakerSelect">🔊 Speaker Output</label>
+      <select id="speakerSelect"><option value="">Loading speakers...</option></select>
+    </div>
+    <div class="volume-wrapper" id="volumeMeter">
+      <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+        <label style="font-size: 0.75rem; text-transform: uppercase; color: #8888b5; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; user-select: none;">
+          <input type="checkbox" id="enableBargeIn" checked style="cursor: pointer; width: 14px; height: 14px; accent-color: #6366f1;"> 🎙️ Voice Interruption (Barge-in)
+        </label>
+        <span style="font-size: 0.7rem; color: #666699; font-style: italic;">(Uncheck if agent interrupts itself due to speakers)</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; width: 100%;">
+        <span>Volume:</span>
+        <div class="volume-bar-mini" id="volumeBar"><div class="volume-fill-mini" id="volumeFill"></div></div>
+        <span id="volumeText">0/0</span>
+      </div>
     </div>
   </div>
 
-  <div class="explainer">
-    <h3>&#x2728; Why this works</h3>
-    <p>The filler is <strong>not random chat</strong> &mdash; it is a <strong>speculative bridge</strong> generated from the user&rsquo;s partial speech. Every time Deepgram sends a new partial transcript, Groq Llama 3.1-8B reads it and predicts what the agent should say. As the user reveals more context, the prediction updates and becomes more specific.</p>
-    <p>This reduces silence and makes the voice agent feel <strong>instantly responsive</strong>. The user hears a warm, relevant acknowledgment ~90ms after they stop speaking, while the full 70B response streams in behind it seamlessly.</p>
-    <p><strong>Design detail:</strong> The system uses Deepgram&rsquo;s built-in endpointing to detect when you&rsquo;ve finished speaking (1 second of silence). Short pauses mid-speech won&rsquo;t trigger early responses &mdash; the agent only responds when you&rsquo;re truly done.</p>
+  <div class="chat-container" id="chatContainer">
+    <div class="message-wrapper system">
+      <div class="chat-bubble system-msg">Welcome! Click the microphone button to start a session.</div>
+    </div>
   </div>
 
   <div class="log" id="log">[system] Ready. Click the mic to start.</div>
@@ -101,49 +187,202 @@ let playContext = null;
 let isPlaying = false;
 let wsReconnectTimer = null;
 let selectedDeviceId = null;
+let selectedSpeakerId = null;
+let currentAudioSource = null;  // track playing AudioBufferSourceNode
+let isAgentSpeaking = false;    // true while agent audio is playing
+
+// Chat display references
+const chatContainer = document.getElementById('chatContainer');
+let currentPartialBubble = null;
+let currentAgentBubble = null;
+let typingIndicator = null;
+
+function showTypingIndicator() {
+  if (!typingIndicator) {
+    typingIndicator = document.createElement('div');
+    typingIndicator.className = 'typing-indicator';
+    typingIndicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+    chatContainer.appendChild(typingIndicator);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+}
+
+function hideTypingIndicator() {
+  if (typingIndicator) {
+    typingIndicator.remove();
+    typingIndicator = null;
+  }
+}
+
+function addSystemMessage(text) {
+  const wrap = document.createElement('div');
+  wrap.className = 'message-wrapper system';
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble system-msg';
+  bubble.textContent = text;
+  wrap.appendChild(bubble);
+  chatContainer.appendChild(wrap);
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function appendToAgentBubble(text, isFiller=false) {
+  hideTypingIndicator();
+  if (!currentAgentBubble) {
+    const wrap = document.createElement('div');
+    wrap.className = 'message-wrapper agent';
+    currentAgentBubble = document.createElement('div');
+    currentAgentBubble.className = 'chat-bubble agent';
+    wrap.appendChild(currentAgentBubble);
+    chatContainer.appendChild(wrap);
+  }
+  
+  if (isFiller) {
+    currentAgentBubble.innerHTML = `<span style="color: #a5b4fc; font-style: italic;">${text}</span>`;
+  } else {
+    const fillerSpan = currentAgentBubble.querySelector('span');
+    if (fillerSpan) {
+      currentAgentBubble.innerHTML = fillerSpan.outerHTML + "<br>" + text;
+    } else {
+      if (currentAgentBubble.textContent) {
+        currentAgentBubble.textContent += ' ' + text;
+      } else {
+        currentAgentBubble.textContent = text;
+      }
+    }
+  }
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+// ─── Barge-in: stop all agent playback immediately ───
+function stopAllPlayback() {
+  audioQueue = [];
+  isPlaying = false;
+  isAgentSpeaking = false;
+  if (currentAudioSource) {
+    try {
+      currentAudioSource.onended = null; // prevent playNext chain
+      currentAudioSource.stop();
+    } catch(e) {}
+    currentAudioSource = null;
+  }
+  log('[BARGE-IN] Audio playback stopped', 'partial');
+  
+  // Cut off current agent bubble if it exists
+  if (currentAgentBubble) {
+    if (!currentAgentBubble.querySelector('.interrupted-tag')) {
+      const tag = document.createElement('span');
+      tag.className = 'interrupted-tag';
+      tag.textContent = ' (interrupted)';
+      currentAgentBubble.appendChild(tag);
+      
+      const textNodes = Array.from(currentAgentBubble.childNodes).filter(n => n.nodeType === Node.TEXT_NODE);
+      if (textNodes.length > 0) {
+        const lastNode = textNodes[textNodes.length - 1];
+        if (!lastNode.textContent.endsWith('...')) {
+          lastNode.textContent += '...';
+        }
+      }
+    }
+    currentAgentBubble = null;
+  }
+  hideTypingIndicator();
+}
+
+function sendBargeIn() {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'barge_in' }));
+  }
+}
 
 const micBtn = document.getElementById('micBtn');
 const statusDot = document.getElementById('statusDot');
 const statusLabel = document.getElementById('statusLabel');
-const partialBox = document.getElementById('partialBox');
-const responseBox = document.getElementById('responseBox');
 const logEl = document.getElementById('log');
 const micSelect = document.getElementById('micSelect');
+const speakerSelect = document.getElementById('speakerSelect');
+
+// Set speaker on play context
+async function setSpeaker(deviceId) {
+  selectedSpeakerId = deviceId;
+  if (playContext && typeof playContext.setSinkId === 'function') {
+    try {
+      await playContext.setSinkId(deviceId);
+      log(`[system] Speaker output set successfully`);
+    } catch (err) {
+      log(`[system] Error setting speaker output: ${err.message}`);
+    }
+  }
+}
 
 // ─── Device enumeration & auto-select ───
-async function populateMicList() {
+async function populateDeviceLists() {
   try {
-    // Need permission first to get labels
     try { const tmp = await navigator.mediaDevices.getUserMedia({ audio: true }); tmp.getTracks().forEach(t => t.stop()); } catch(e) {}
     const devices = await navigator.mediaDevices.enumerateDevices();
+    
+    // 1. Populate Microphones
     const mics = devices.filter(d => d.kind === 'audioinput');
     micSelect.innerHTML = '';
     if (mics.length === 0) {
       micSelect.innerHTML = '<option value="">No microphones found</option>';
-      return;
+    } else {
+      let btMic = null;
+      mics.forEach((d, i) => {
+        const label = d.label || `Microphone ${i + 1}`;
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        opt.textContent = label;
+        micSelect.appendChild(opt);
+        const lbl = label.toLowerCase();
+        if (!btMic && (lbl.includes('bluetooth') || lbl.includes('headset') || lbl.includes('buds') || lbl.includes('airpod') || lbl.includes('earbuds'))) {
+          btMic = d.deviceId;
+        }
+      });
+      if (btMic) {
+        micSelect.value = btMic;
+        selectedDeviceId = btMic;
+        log('[system] Auto-selected Bluetooth/headset mic');
+      } else {
+        selectedDeviceId = mics[0].deviceId;
+        micSelect.value = selectedDeviceId;
+      }
     }
 
-    let btDevice = null;
-    mics.forEach((d, i) => {
-      const label = d.label || `Microphone ${i + 1}`;
-      const opt = document.createElement('option');
-      opt.value = d.deviceId;
-      opt.textContent = label;
-      micSelect.appendChild(opt);
-      // Auto-prefer Bluetooth / headset devices
-      const lbl = label.toLowerCase();
-      if (!btDevice && (lbl.includes('bluetooth') || lbl.includes('headset') || lbl.includes('buds') || lbl.includes('airpod') || lbl.includes('earbuds'))) {
-        btDevice = d.deviceId;
-      }
-    });
-
-    if (btDevice) {
-      micSelect.value = btDevice;
-      selectedDeviceId = btDevice;
-      log('[system] Auto-selected Bluetooth/headset mic');
+    // 2. Populate Speakers
+    const speakers = devices.filter(d => d.kind === 'audiooutput');
+    speakerSelect.innerHTML = '';
+    if (speakers.length === 0) {
+      speakerSelect.innerHTML = '<option value="">System Default Speaker</option>';
+      selectedSpeakerId = null;
     } else {
-      selectedDeviceId = mics[0].deviceId;
-      micSelect.value = selectedDeviceId;
+      let btSpeaker = null;
+      let defaultSpeaker = null;
+      speakers.forEach((d, i) => {
+        const label = d.label || `Speaker ${i + 1}`;
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        opt.textContent = label;
+        speakerSelect.appendChild(opt);
+        
+        const lbl = label.toLowerCase();
+        if (lbl.includes('default')) {
+          defaultSpeaker = d.deviceId;
+        }
+        if (!btSpeaker && (lbl.includes('bluetooth') || lbl.includes('headset') || lbl.includes('buds') || lbl.includes('airpod') || lbl.includes('earbuds'))) {
+          btSpeaker = d.deviceId;
+        }
+      });
+      if (btSpeaker) {
+        speakerSelect.value = btSpeaker;
+        selectedSpeakerId = btSpeaker;
+        log('[system] Auto-selected Bluetooth/headset speaker');
+      } else if (defaultSpeaker) {
+        speakerSelect.value = defaultSpeaker;
+        selectedSpeakerId = defaultSpeaker;
+      } else {
+        selectedSpeakerId = speakers[0].deviceId;
+        speakerSelect.value = selectedSpeakerId;
+      }
     }
   } catch (err) {
     log('[system] Could not enumerate devices: ' + err.message);
@@ -154,20 +393,31 @@ micSelect.addEventListener('change', () => {
   selectedDeviceId = micSelect.value;
   const selectedText = micSelect.options[micSelect.selectedIndex]?.text || '';
   log(`[system] Mic changed to: "${selectedText}"`);
-  // If mic is currently active, restart it with the new device
   if (isMicActive) {
     stopMic();
     setTimeout(() => toggleMic(), 300);
   }
 });
 
-// Re-enumerate when devices change (e.g. Bluetooth connected/disconnected)
-navigator.mediaDevices.addEventListener('devicechange', () => {
-  log('[system] Audio devices changed, re-scanning...');
-  populateMicList();
+speakerSelect.addEventListener('change', async () => {
+  const deviceId = speakerSelect.value;
+  const selectedText = speakerSelect.options[speakerSelect.selectedIndex]?.text || '';
+  log(`[system] Speaker changed to: "${selectedText}"`);
+  await setSpeaker(deviceId);
 });
 
-populateMicList();
+document.getElementById('enableBargeIn').addEventListener('change', (e) => {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'toggle_barge_in', enabled: e.target.checked }));
+  }
+});
+
+navigator.mediaDevices.addEventListener('devicechange', () => {
+  log('[system] Audio devices changed, re-scanning...');
+  populateDeviceLists();
+});
+
+populateDeviceLists();
 
 function setStatus(state) {
   statusDot.className = 'status-dot';
@@ -194,6 +444,14 @@ function connectWebSocket() {
   ws.onopen = () => {
     log('[system] WebSocket connected');
     setStatus('connected');
+    isAgentSpeaking = false;
+    audioQueue = [];
+    isPlaying = false;
+    currentAudioSource = null;
+    
+    // Sync current barge-in toggle setting to the server
+    const enabled = document.getElementById('enableBargeIn').checked;
+    ws.send(JSON.stringify({ type: 'toggle_barge_in', enabled: enabled }));
   };
 
   ws.onmessage = (event) => {
@@ -204,19 +462,60 @@ function connectWebSocket() {
     try {
       const msg = JSON.parse(event.data);
       if (msg.type === 'partial') {
-        partialBox.textContent = msg.text;
-        partialBox.className = 'text-box-content';
         log(`[PARTIAL] ${msg.text}`, 'partial');
+        hideTypingIndicator();
+        currentAgentBubble = null;
+        
+        if (!currentPartialBubble) {
+          const wrap = document.createElement('div');
+          wrap.className = 'message-wrapper user';
+          currentPartialBubble = document.createElement('div');
+          currentPartialBubble.className = 'chat-bubble user partial';
+          wrap.appendChild(currentPartialBubble);
+          chatContainer.appendChild(wrap);
+        }
+        currentPartialBubble.textContent = msg.text;
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        
+      } else if (msg.type === 'user_final') {
+        log(`[USER FINAL] ${msg.text}`, 'response');
+        if (!currentPartialBubble) {
+          const wrap = document.createElement('div');
+          wrap.className = 'message-wrapper user';
+          currentPartialBubble = document.createElement('div');
+          currentPartialBubble.className = 'chat-bubble user partial';
+          wrap.appendChild(currentPartialBubble);
+          chatContainer.appendChild(wrap);
+        }
+        currentPartialBubble.textContent = msg.text;
+        currentPartialBubble.classList.remove('partial');
+        currentPartialBubble = null;
+        
+        showTypingIndicator();
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        
       } else if (msg.type === 'filler') {
-        responseBox.textContent = `[filler] ${msg.text}`;
-        responseBox.className = 'text-box-content';
         log(`[FILLER] ${msg.text}`, 'filler');
-      } else if (msg.type === 'response') {
-        responseBox.textContent = msg.text;
-        responseBox.className = 'text-box-content';
+        appendToAgentBubble(msg.text, true);
+        
+      } else if (msg.type === 'response_chunk') {
         log(`[RESPONSE] ${msg.text}`, 'response');
+        appendToAgentBubble(msg.text, false);
+        
+      } else if (msg.type === 'response_done') {
+        currentAgentBubble = null;
+        hideTypingIndicator();
+        
+      } else if (msg.type === 'response') {
+        log(`[RESPONSE] ${msg.text}`, 'response');
+        appendToAgentBubble(msg.text, false);
+        currentAgentBubble = null;
+        
+      } else if (msg.type === 'barge_in') {
+        stopAllPlayback();
       } else if (msg.type === 'error') {
         log(`[ERROR] ${msg.text}`);
+        addSystemMessage(`Error: ${msg.text}`);
       }
     } catch (e) {}
   };
@@ -243,13 +542,20 @@ function handleAudioData(blob) {
 }
 
 async function playNext() {
-  if (audioQueue.length === 0) { isPlaying = false; return; }
+  if (audioQueue.length === 0) {
+    isPlaying = false;
+    isAgentSpeaking = false;
+    currentAudioSource = null;
+    return;
+  }
   isPlaying = true;
+  isAgentSpeaking = true;
   const arrayBuffer = audioQueue.shift();
   const pcmData = new Int16Array(arrayBuffer);
 
   if (!playContext) {
     playContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (selectedSpeakerId) await setSpeaker(selectedSpeakerId);
   }
   if (playContext.state === 'suspended') await playContext.resume();
 
@@ -263,26 +569,12 @@ async function playNext() {
   const source = playContext.createBufferSource();
   source.buffer = audioBuffer;
   source.connect(playContext.destination);
-  source.onended = () => playNext();
+  currentAudioSource = source;
+  source.onended = () => {
+    currentAudioSource = null;
+    playNext();
+  };
   source.start();
-}
-
-function downsample(buffer, fromRate, toRate) {
-  if (fromRate === toRate) return buffer;
-  const ratio = fromRate / toRate;
-  const newLen = Math.round(buffer.length / ratio);
-  const result = new Float32Array(newLen);
-  for (let i = 0; i < newLen; i++) {
-    const pos = i * ratio;
-    const idx = Math.floor(pos);
-    const frac = pos - idx;
-    if (idx + 1 < buffer.length) {
-      result[i] = buffer[idx] * (1 - frac) + buffer[idx + 1] * frac;
-    } else {
-      result[i] = buffer[idx] || 0;
-    }
-  }
-  return result;
 }
 
 function float32ToInt16(float32Array) {
@@ -297,9 +589,6 @@ function float32ToInt16(float32Array) {
 function stopMic() {
   isMicActive = false;
   if (window._volFrame) { cancelAnimationFrame(window._volFrame); window._volFrame = null; }
-  if (window._recorder && window._recorder.state !== 'inactive') {
-    window._recorder.stop();
-  }
   if (stream) {
     stream.getTracks().forEach(t => t.stop());
   }
@@ -307,7 +596,6 @@ function stopMic() {
     window._audioCtx.close().catch(() => {});
     window._audioCtx = null;
   }
-  window._recorder = null;
   stream = null;
   micBtn.classList.remove('active');
   document.getElementById('volumeFill').style.width = '0%';
@@ -334,7 +622,6 @@ async function toggleMic() {
       if (d.kind === 'audioinput') log(`[system] Mic: "${d.label}"`);
     });
 
-    // Use the selected device from the dropdown
     const audioConstraints = {
       autoGainControl: true,
       echoCancellation: true,
@@ -354,7 +641,6 @@ async function toggleMic() {
     }
 
     const track = stream.getAudioTracks()[0];
-    const settings = track.getSettings();
     log(`[system] Active: "${track.label}"`);
 
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: TARGET_RATE });
@@ -397,6 +683,9 @@ async function toggleMic() {
 
     let lastLogTime = 0;
     let sampleCount = 0;
+    const BARGE_IN_THRESHOLD = 0.04;
+    let bargeInCooldown = 0;
+
     scriptNode.onaudioprocess = (e) => {
       if (!isMicActive) return;
       const input = e.inputBuffer.getChannelData(0);
@@ -409,16 +698,18 @@ async function toggleMic() {
       }
 
       const now = Date.now();
-      if (peak > 0.001) {
-        const amplified = new Float32Array(input.length);
-        for (let i = 0; i < input.length; i++) {
-          amplified[i] = Math.max(-1, Math.min(1, input[i] * GAIN));
-        }
-        const pcm = float32ToInt16(amplified);
 
-        if (ws && ws.readyState === WebSocket.OPEN) {
-          ws.send(pcm.buffer);
-        }
+      const amplified = new Float32Array(input.length);
+      for (let i = 0; i < input.length; i++) {
+        amplified[i] = Math.max(-1, Math.min(1, input[i] * GAIN));
+      }
+      const pcm = float32ToInt16(amplified);
+
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(pcm.buffer);
+      }
+
+      if (peak > 0.001) {
         if (now - lastLogTime > 1000) {
           log(`[send] ${pcm.length} samples peak=${(peak*10000).toFixed(0)}/10000 gain=${GAIN}x`);
           lastLogTime = now;
@@ -445,44 +736,7 @@ async function toggleMic() {
 
 micBtn.addEventListener('click', toggleMic);
 connectWebSocket();
-
-setInterval(() => {
-  if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
-    connectWebSocket();
-  }
-}, 2000);
-
-let echoWs = null;
-let echoPingTimer = null;
-document.getElementById('testBtn').addEventListener('click', () => {
-  if (echoWs) {
-    echoWs.close();
-    echoWs = null;
-    clearInterval(echoPingTimer);
-    log('[test] Disconnected');
-    document.getElementById('testBtn').style.borderColor = '#448844';
-    return;
-  }
-  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  echoWs = new WebSocket(`${protocol}//${location.host}/echo`);
-  echoWs.onopen = () => {
-    log('[test] Echo WS connected');
-    document.getElementById('testBtn').style.borderColor = '#44ff44';
-  };
-  echoWs.onmessage = (e) => log(`[test] Echo: ${e.data}`);
-  echoWs.onclose = (e) => {
-    log(`[test] Echo WS closed (code=${e.code}, reason=${e.reason})`);
-    document.getElementById('testBtn').style.borderColor = '#448844';
-    echoWs = null;
-    clearInterval(echoPingTimer);
-  };
-  echoWs.onerror = () => log('[test] Echo WS error');
-  echoPingTimer = setInterval(() => {
-    if (echoWs && echoWs.readyState === WebSocket.OPEN) {
-      echoWs.send('ping');
-    }
-  }, 1000);
-});
+setInterval(() => { if (!ws || ws.readyState > 1) connectWebSocket(); }, 2000);
 </script>
 </body>
 </html>

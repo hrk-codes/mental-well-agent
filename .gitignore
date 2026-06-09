@@ -1,9 +1,32 @@
+# Environment & secrets
 venv/
 .env
+
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
+
+# Logs & raw audio
 *.log
 *.err
 *.raw
+
+# Debug / test / scratch scripts
+check_*.py
+test_*.py
+debug_*.py
+speculative.py
+response.py
+stt.py
+tts.py
+vad.py
+
+# Temp text dumps
 *.txt
+!prompts/*.txt
+!requirements.txt
+
+# Pipecat source dumps
+audio_dump.raw
+mental-wellness-agent/
